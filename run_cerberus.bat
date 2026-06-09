@@ -95,14 +95,21 @@ if not exist "%PROJECT_DIR%venv\Scripts\activate.bat" (
 REM Activate venv
 call "%PROJECT_DIR%venv\Scripts\activate.bat"
 
+REM IMPORTANT: from here on use the venv's own python, NOT "py -3".
+REM The Windows launcher (py) ignores the activated venv, so installs and the
+REM final run must go through the venv interpreter directly.
+set "PYTHON_CMD=python"
+
 REM Upgrade pip quietly
 %PYTHON_CMD% -m pip install --upgrade pip --quiet 2>nul
 
 REM --- STEP 4: Install dependencies -----------------------------------------
 echo  [4/7] Installing dependencies (first run may take 2-5 minutes^) ...
 
-REM Check if Flask is already installed (quick proxy for "deps installed")
-%PYTHON_CMD% -c "import flask" >nul 2>&1
+REM Consider deps "installed" only if the packages needed to actually START
+REM the server are all present (flask + waitress) AND the analysis modules
+REM (pefile + olefile) import. Checking flask alone is not enough.
+%PYTHON_CMD% -c "import flask, waitress, pefile, olefile" >nul 2>&1
 if %ERRORLEVEL%==0 (
     echo        Core packages already installed. Skipping.
     goto :deps_done

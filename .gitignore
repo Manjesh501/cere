@@ -52,9 +52,5 @@ htmlcov/
 # macOS
 .DS_Store
 
-# Model files (large binaries — track with Git LFS instead)
-ML_model/*.pkl
-
-
 # Threat intelligence DB (runtime state)
 threat_intel.db
